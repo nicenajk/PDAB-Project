@@ -92,7 +92,10 @@
       <textarea id="paste" placeholder="점주가 보낸 문장을 그대로 붙여넣으세요. 예: 어제부터 홀 바닥에 물이 새는데 손님 오기 전에 좀 봐주세요."></textarea>
       <div class="row" style="margin-top:10px">
         <span class="meta">담당자 미배정 · 접수 시각 지금</span>
-        <button class="act" onclick="addInquiry()">접수하고 자동 분류</button>
+        <div>
+          <button class="ghost" onclick="resetDemo()">데모 초기화</button>
+          <button class="act" onclick="addInquiry()">접수하고 자동 분류</button>
+        </div>
       </div>
     </div>
     <div id="list1"></div>
@@ -406,6 +409,15 @@ function addInquiry(){
   el.value = '';
   render1();
   go(2, it.id);
+}
+
+/* ---------- 데모 초기화 (발표 전 저장된 붙여넣기 데이터 삭제) ---------- */
+function resetDemo(){
+  try{
+    localStorage.removeItem('svdesk_added');
+    localStorage.removeItem('svdesk_lastid');
+  }catch(e){}
+  location.reload();
 }
 
 function copyReport(){
