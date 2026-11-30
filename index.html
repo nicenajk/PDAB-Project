@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SV데스크 — 점주 문의·점검·주간보고 데모</title>
+<meta name="description" content="SV데스크 — 프랜차이즈 본사 운영팀의 점주 문의·매장 점검 기록을 모아 분류하고, 기한을 알리고, 주간보고 초안까지 만드는 업무 지원 데모. 모든 데이터는 가상입니다.">
+<meta property="og:title" content="SV데스크 — 점주 문의·점검·주간보고 데모">
+<meta property="og:description" content="설치도 POS 연동도 없이, 이미 있는 기록을 주간보고서로. 데모용 가상 데이터.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1d1d1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%231d1d1f'/%3E%3Ctext%20x='32'%20y='44'%20font-size='28'%20font-family='sans-serif'%20font-weight='700'%20fill='%23fff'%20text-anchor='middle'%3ESV%3C/text%3E%3C/svg%3E">
 <style>
   :root{
     --ink:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea; --bg:#f7f7f9; --card:#fff;
@@ -57,6 +63,7 @@
   .hidden{display:none}
   .copybox{margin-top:12px}
   .assignee{font-size:14px;color:var(--blue);font-weight:600}
+  footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:13px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -118,21 +125,25 @@
   </section>
 </main>
 
+<footer>
+  SV데스크 MVP 데모 · 화면의 회사·점주·문의는 모두 가상 데이터입니다 · 규칙 기반 자동 분류(데모)
+</footer>
+
 <script>
 /* ---------- 분류 규칙 (키워드 사전) ---------- */
 var RULES = [
   { type:'위생',   words:['위생','벌레','이물','곰팡이','소비기한','유통기한','청소','냄새','바퀴','쥐'],
-    urgency:'상', due:24, owner:'위생 담당' },
+    urgency:'상', due:24, owner:'위생팀' },
   { type:'시설',   words:['누수','물이 새','냉장고','에어컨','수도','전기','파손','고장','문이','간판','조명'],
-    urgency:'상', due:24, owner:'시설 담당' },
+    urgency:'상', due:24, owner:'시설팀' },
   { type:'물류',   words:['발주','배송','식자재','재고','납품','물량','택배'],
-    urgency:'중', due:48, owner:'물류 담당' },
+    urgency:'중', due:48, owner:'물류팀' },
   { type:'인사',   words:['직원','알바','채용','급여','퇴사','근무표','교육','면접'],
-    urgency:'중', due:72, owner:'인사 담당' },
+    urgency:'중', due:72, owner:'인사팀' },
   { type:'계약',   words:['계약','갱신','수수료','위약','정산','보증금','정보공개서'],
-    urgency:'중', due:72, owner:'계약 담당' },
+    urgency:'중', due:72, owner:'계약팀' },
   { type:'마케팅', words:['행사','프로모션','포스터','배너','광고','리뷰','이벤트','쿠폰'],
-    urgency:'하', due:72, owner:'마케팅 담당' }
+    urgency:'하', due:72, owner:'마케팅팀' }
 ];
 var URGENT_WORDS = ['긴급','바로','오늘','손님','컴플레인','환불','항의','당장'];
 
@@ -288,7 +299,7 @@ function render2(id){
 }
 
 function confirmAssign(){
-  if(!current) return;
+  if(!current || current.byHuman) return;
   current.byHuman = true;
   document.getElementById('detail').insertAdjacentHTML('beforeend',
     '<div class="card okrow"><p class="txt" style="margin:0"><b>' + current.assignee + '</b> 배정 확정. 이 기록이 주간보고에 반영됩니다.</p></div>');
