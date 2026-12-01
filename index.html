@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SV데스크 — 점주 문의·점검·주간보고 데모</title>
-<meta name="description" content="SV데스크 — 프랜차이즈 본사 운영팀의 점주 문의·매장 점검 기록을 모아 분류하고, 기한을 알리고, 주간보고 초안까지 만드는 업무 지원 데모. 모든 데이터는 가상입니다.">
-<meta property="og:title" content="SV데스크 — 점주 문의·점검·주간보고 데모">
-<meta property="og:description" content="설치도 POS 연동도 없이, 이미 있는 기록을 주간보고서로. 데모용 가상 데이터.">
+<title>SV데스크 — 1:1 비공개 카카오채널 접수·답변·조치 데모</title>
+<meta name="description" content="SV데스크 — 점주가 1:1 비공개 카카오채널로 보낸 이슈가 자동으로 분류되고, 회사 매뉴얼과 협력업체 담당자 정보가 담긴 답변 초안이 뜹니다. SV는 고쳐서 원클릭으로 발송하고, 긴급도별 DUE DATE·요구 행동·예상 결과를 확인합니다. 모든 데이터는 가상입니다.">
+<meta property="og:title" content="SV데스크 — 비공개 카카오채널 접수·답변·조치 데모">
+<meta property="og:description" content="점주 카톡은 이미 분류되어 있고, 답변 초안에는 매뉴얼과 A/S 담당자까지 붙어 있습니다. SV는 확인하고 발송만 합니다. 데모용 가상 데이터.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#1d1d1f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%231d1d1f'/%3E%3Ctext%20x='32'%20y='44'%20font-size='28'%20font-family='sans-serif'%20font-weight='700'%20fill='%23fff'%20text-anchor='middle'%3ESV%3C/text%3E%3C/svg%3E">
 <style>
   :root{
     --ink:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea; --bg:#f7f7f9; --card:#fff;
-    --red:#c0392b; --amber:#b7791f; --green:#2f7d4f; --blue:#2b5f8a;
+    --red:#c0392b; --amber:#b7791f; --green:#2f7d4f; --blue:#2b5f8a; --kakao:#3c1e1e;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
@@ -30,7 +30,7 @@
     cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-weight:600}
   nav button.on{color:var(--ink);border-bottom-color:var(--ink)}
   main{padding:20px 22px 60px;max-width:1080px;margin:0 auto}
-  h2{font-size:20px;margin:4px 0 14px}
+  h2{font-size:21px;margin:4px 0 14px;letter-spacing:-.3px}
   h3{font-size:16px;margin:22px 0 8px;color:var(--sub);font-weight:600}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
   .card.click{cursor:pointer}
@@ -41,75 +41,143 @@
   .pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:20px;border:1px solid var(--line);
     color:var(--sub);background:#fafafa;margin-right:5px}
   .pill.type{background:#eef4fb;border-color:#d7e4f3;color:var(--blue)}
-  .pill.urg-high{background:#fdecea;border-color:#f5cfc9;color:var(--red);font-weight:600}
+  .pill.urg-high{background:#fdecea;border-color:#f5cfc9;color:var(--red);font-weight:700}
   .pill.urg-mid{background:#fdf6e3;border-color:#f0e0b8;color:var(--amber)}
   .pill.urg-low{background:#eef7f0;border-color:#d3e8da;color:var(--green)}
+  .pill.kakao{background:#fdf1f1;border-color:#f3dada;color:var(--kakao)}
+  .pill.wait{background:#fdf6e3;border-color:#f0e0b8;color:#8a5a10;font-weight:600}
+  .pill.sent{background:#eef7f0;border-color:#d3e8da;color:var(--green);font-weight:600}
+  .pill.due-over{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700}
   .over{border-left:5px solid var(--red)}
   .okrow{border-left:5px solid var(--green)}
   .stat{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-  .stat div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:120px}
+  .stat div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:118px}
   .stat b{display:block;font-size:28px;line-height:1.2}
   .stat span{font-size:13px;color:var(--sub)}
   .stat div.bad b{color:var(--red)}
-  textarea{width:100%;min-height:90px;padding:12px;font:inherit;border:1px solid var(--line);
-    border-radius:12px;resize:vertical;background:#fff}
+  .privacy{display:flex;gap:12px;align-items:flex-start;background:#f2f6f4;border:1px solid #d8e6dd;
+    border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:15px;color:#2b4a3a}
+  .privacy .lock{font-size:20px;line-height:1.2}
+  .kakao{background:#fdf6f5;border:1px solid #f2dcda;border-radius:4px 16px 16px 16px;
+    padding:14px 16px;font-size:17px;max-width:720px}
+  .kakao .from{font-size:13px;color:#8a6360;margin-bottom:4px}
+  textarea{width:100%;min-height:96px;padding:12px;font:inherit;border:1px solid var(--line);
+    border-radius:12px;resize:vertical;background:#fff;line-height:1.5}
   button.act{font:inherit;font-weight:600;padding:11px 18px;border-radius:10px;border:1px solid var(--ink);
     background:var(--ink);color:#fff;cursor:pointer}
+  button.act.kakao{background:#fae100;border-color:#fae100;color:#3c1e1e}
+  button.act.vendor{background:#fff;border:1px solid var(--ink);color:var(--ink)}
+  button.act:disabled{background:#e6e6ea;border-color:#e6e6ea;color:#a0a0a6;cursor:not-allowed}
   button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600;
     padding:10px 16px;border-radius:10px;cursor:pointer;font-size:15px}
+  button.chip{font:inherit;font-size:14px;font-weight:600;padding:7px 14px;border-radius:20px;
+    border:1px solid var(--line);background:#fff;color:var(--sub);cursor:pointer}
+  button.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
   pre.report{white-space:pre-wrap;font:inherit;background:#fff;border:1px solid var(--line);
-    border-radius:12px;padding:18px;margin:0}
+    border-radius:12px;padding:18px;margin:0;font-size:15.5px}
   .note{font-size:14px;color:var(--sub);margin-top:10px}
   .hidden{display:none}
   .copybox{margin-top:12px}
   .assignee{font-size:14px;color:var(--blue);font-weight:600}
-  footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:13px;color:var(--sub)}
+  .guide{background:#fffdf7;border:1px solid #efe4c8;border-radius:14px;padding:16px 18px;margin-bottom:12px}
+  .guide .duebig{font-size:22px;font-weight:700;letter-spacing:-.3px}
+  .guide .duebig.overdue{color:var(--red)}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:8px 14px;margin-top:12px;font-size:15.5px}
+  .kv dt{color:var(--sub);font-weight:600}
+  .kv dd{margin:0}
+  .source{background:#f6f8fb;border:1px solid #e0e8f2;border-radius:12px;padding:14px 16px;margin-top:10px;font-size:15px}
+  .source .ttl{font-weight:700;margin-bottom:6px}
+  .source .steps{white-space:pre-line;color:#3a4a5c}
+  .tel{font-weight:700;color:var(--blue);letter-spacing:.3px}
+  .vrow{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px;font-size:15px}
+  .vrow div{min-width:150px}
+  .vrow span{display:block;font-size:12.5px;color:var(--sub)}
+  .log{margin:0;padding:0;list-style:none;font-size:14.5px}
+  .log li{border-top:1px solid var(--line);padding:9px 0}
+  .log li:first-child{border-top:0}
+  .log .t{color:var(--sub);font-size:13px}
+  .okbanner{background:#eef7f0;border:1px solid #cfe6d8;color:#245c3b;border-radius:12px;
+    padding:12px 16px;font-weight:600;margin-bottom:12px;font-size:15.5px}
+  .warnbanner{background:#fdf6e3;border:1px solid #f0e0b8;color:#7a5a12;border-radius:12px;
+    padding:12px 16px;font-weight:600;margin-bottom:12px;font-size:15.5px}
+  .draftbox{margin-top:10px}
+  .draftbox .lbl{font-size:14px;color:var(--sub);margin-bottom:6px;font-weight:600}
+  .btnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:13px;color:var(--sub);line-height:1.7}
+  select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  @media (max-width:560px){
+    .kv{grid-template-columns:100px 1fr}
+    .brand h1{font-size:23px}
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
     <h1>SV데스크</h1>
-    <span class="tag">점주 문의 · 매장 점검 · 주간보고 업무 지원</span>
+    <span class="tag">점주 1:1 비공개 카카오채널 접수 · 근거 기반 답변 초안 · 조치 추적</span>
   </div>
-  <div class="demo">데모용 가상 데이터입니다 · 실제 회사·점주 정보 없음</div>
+  <div class="demo">데모용 가상 데이터입니다 · 실제 회사·점포·점주·업체 정보 없음</div>
 </header>
 
 <nav>
-  <button id="t1" class="on" onclick="go(1)">1. 문의 접수함</button>
-  <button id="t2" onclick="go(2)">2. 문의 상세</button>
-  <button id="t3" onclick="go(3)">3. 기한 초과 보드</button>
+  <button id="t1" class="on" onclick="go(1)">1. 카카오채널 접수함</button>
+  <button id="t2" onclick="go(2)">2. 접수 상세·답변</button>
+  <button id="t3" onclick="go(3)">3. 기한·조치 보드</button>
   <button id="t4" onclick="go(4)">4. 주간보고 초안</button>
 </nav>
 
 <main>
   <!-- 1. 접수함 -->
   <section id="p1">
-    <h2>오늘 접수된 점주 문의</h2>
-    <div class="stat" id="stat1"></div>
-    <div class="card">
-      <h3 style="margin-top:0">새 문의 붙여넣기</h3>
-      <textarea id="paste" placeholder="점주가 보낸 문장을 그대로 붙여넣으세요. 예: 어제부터 홀 바닥에 물이 새는데 손님 오기 전에 좀 봐주세요."></textarea>
-      <div class="row" style="margin-top:10px">
-        <span class="meta">담당자 미배정 · 접수 시각 지금</span>
-        <div>
-          <button class="ghost" onclick="resetDemo()">데모 초기화</button>
-          <button class="act" onclick="addInquiry()">접수하고 자동 분류</button>
-        </div>
+    <h2>1:1 비공개 카카오채널 접수함</h2>
+    <div class="privacy">
+      <div class="lock">🔒</div>
+      <div>
+        <b>점주는 평소 쓰던 카카오톡에서 이 채널로 보내기만 합니다.</b><br>
+        접수는 <b>점포별 1:1 비공개 채널</b>로만 이뤄지고, 접수 내용은 <b>해당 점포에만</b> 보입니다.
+        SV데스크에 뜨는 이 목록은 SV가 옮겨 적은 것이 아니라, <b>카카오채널로 들어온 내용이 자동으로 분류되어 쌓인 것</b>입니다.
       </div>
     </div>
+    <div class="stat" id="stat1"></div>
+    <div class="row" style="margin-bottom:10px">
+      <div id="filters"></div>
+      <div><button class="ghost" onclick="resetDemo()">데모 초기화</button></div>
+    </div>
     <div id="list1"></div>
+
+    <div class="card" style="margin-top:18px">
+      <h3 style="margin-top:0">데모용 · 새 카카오채널 접수 도착 시뮬레이션</h3>
+      <p class="note" style="margin-top:0">발표에서 “점주가 보낸 메시지가 도착하면 이렇게 뜬다”를 보여 주는 버튼입니다.
+        SV가 입력하는 칸이 아니라, 점주 채널에서 온 메시지를 흉내 내는 것입니다.</p>
+      <div class="row" style="margin-top:8px">
+        <select id="simStore">
+          <option value="A브랜드 화정점|한점주">A브랜드 화정점 · 한점주</option>
+          <option value="A브랜드 대화점|김점주">A브랜드 대화점 · 김점주</option>
+          <option value="A브랜드 삼송점|이점주">A브랜드 삼송점 · 이점주</option>
+          <option value="A브랜드 일산점|박점주">A브랜드 일산점 · 박점주</option>
+          <option value="A브랜드 행신점|정점주">A브랜드 행신점 · 정점주</option>
+          <option value="A브랜드 원흥점|최점주">A브랜드 원흥점 · 최점주</option>
+        </select>
+      </div>
+      <textarea id="simText" style="margin-top:10px" placeholder="점주가 카카오채널로 보낸 문장을 그대로 넣어 보세요. 예: 오늘 저녁 손님이 많은데 홀 에어컨이 안 나옵니다. 기사님 언제 오실 수 있나요?">오늘 저녁 손님이 많은데 홀 에어컨이 안 나옵니다. 기사님 언제 오실 수 있나요?</textarea>
+      <div class="row" style="margin-top:10px">
+        <span class="meta">점주 채널 → 자동 접수 · 자동 분류 · 답변 초안 생성</span>
+        <button class="act" onclick="simulateIncoming()">카카오채널 접수 도착(데모)</button>
+      </div>
+    </div>
   </section>
 
   <!-- 2. 상세 -->
   <section id="p2" class="hidden">
-    <h2>문의 상세 · AI 분류 결과</h2>
+    <h2>접수 상세 · 답변 초안 · 원클릭 발송</h2>
+    <div id="flash"></div>
     <div id="detail"></div>
   </section>
 
-  <!-- 3. 기한 초과 -->
+  <!-- 3. 기한·조치 보드 -->
   <section id="p3" class="hidden">
-    <h2>기한 초과 보드</h2>
+    <h2>기한(DUE DATE)·조치 추적 보드</h2>
     <div class="stat" id="stat3"></div>
     <div id="list3"></div>
     <p class="note">지금은 이 확인을 금요일 오후에 엑셀로 합니다. 이 화면은 매일 아침 자동으로 갱신되는 것을 가정합니다.</p>
@@ -129,26 +197,113 @@
 </main>
 
 <footer>
-  SV데스크 MVP 데모 · 화면의 회사·점주·문의는 모두 가상 데이터입니다 · 규칙 기반 자동 분류(데모)
+  SV데스크 MVP 데모 · 화면의 회사·점포·점주·협력업체·문의는 모두 가상 데이터입니다.
+  자동 분류는 규칙 기반(데모)이며, [발송] 버튼은 실제 카카오톡·메일을 보내지 않고 발송 기록만 화면에 남깁니다.
 </footer>
 
 <script>
-/* ---------- 분류 규칙 (키워드 사전) ---------- */
+/* =========================================================
+   SV데스크 데모 — 단일 파일 / 바닐라 JS / 외부 API 없음
+   구조: 카카오채널 접수 → 자동 분류 → 매뉴얼·협력업체 근거 → 수정 가능 초안 → 원클릭 발송
+        → 긴급도별 DUE DATE·요구 행동·예상 결과 → 기한·조치 보드 → 주간보고
+   ========================================================= */
+
+var H = 3600 * 1000;
+function hAgo(h){ return Date.now() - h * H; }
+
+/* ---------- 자동 분류 규칙 (데모: 키워드 사전) ---------- */
 var RULES = [
-  { type:'위생',   words:['위생','벌레','이물','곰팡이','소비기한','유통기한','청소','냄새','바퀴','쥐'],
-    urgency:'상', due:24, owner:'위생팀' },
-  { type:'시설',   words:['누수','물이 새','냉장고','에어컨','수도','전기','파손','고장','문이','간판','조명'],
-    urgency:'상', due:24, owner:'시설팀' },
-  { type:'물류',   words:['발주','배송','식자재','재고','납품','물량','택배'],
-    urgency:'중', due:48, owner:'물류팀' },
-  { type:'인사',   words:['직원','알바','채용','급여','퇴사','근무표','교육','면접'],
-    urgency:'중', due:72, owner:'인사팀' },
+  { type:'위생',   words:['위생','벌레','바퀴','쥐','이물','곰팡이','소비기한','유통기한','청소','냄새','악취','방역'],
+    owner:'위생팀' },
+  { type:'시설',   words:['누수','물이 새','냉장고','냉동','에어컨','수도','전기','조명','파손','고장','문이','간판','배관','바닥'],
+    owner:'시설팀' },
+  { type:'물류',   words:['발주','배송','식자재','재고','납품','물량','택배','입고'],
+    owner:'물류팀' },
+  { type:'인사',   words:['직원','알바','채용','급여','퇴사','근무표','교육','면접','대체 인력'],
+    owner:'인사팀' },
   { type:'계약',   words:['계약','갱신','수수료','위약','정산','보증금','정보공개서'],
-    urgency:'중', due:72, owner:'계약팀' },
-  { type:'마케팅', words:['행사','프로모션','포스터','배너','광고','리뷰','이벤트','쿠폰'],
-    urgency:'하', due:72, owner:'마케팅팀' }
+    owner:'계약팀' },
+  { type:'마케팅', words:['행사','프로모션','포스터','배너','광고','리뷰','이벤트','쿠폰','신메뉴'],
+    owner:'마케팅팀' }
 ];
-var URGENT_WORDS = ['긴급','바로','오늘','손님','컴플레인','환불','항의','당장'];
+var URGENT_WORDS = ['긴급','바로','오늘','지금','손님','예약','컴플레인','환불','항의','당장','위험','밤','내일 아침'];
+
+/* 유형별 기본값 — 새 접수 시뮬레이션에 사용 */
+var TEMPLATES = {
+  '시설': {
+    dueIn:4, needsSV:true,
+    action:'현장 상태 확인 후 시설 협력업체 방문 일정을 확정하고, 점주에게 방문 시각을 회신',
+    result:'영업 지장 없이 당일 임시 조치, 48시간 내 보수 완료',
+    manual:{doc:'시설 유지보수 매뉴얼 v3.2', clause:'제4장 2절 · 설비 고장 접수',
+      steps:'① 고장 부위와 영업 영향 범위 확인\n② 전원·가스·수도 등 안전 조치\n③ 지정 협력사 접수(긴급은 2시간 내 출동 요청)\n④ 점주에게 30분 단위로 조치 경과 안내\n⑤ 조치 전·후 사진을 점포 기록에 남김'},
+    vendor:{name:'한빛설비(주)', person:'김기사', role:'설비 A/S 담당', tel:'02-0000-0001',
+      hours:'평일 08:00~20:00 · 긴급 출동 2시간 내'},
+    draft:function(store,owner){ return owner+'님, '+store+' 설비 이상 접수 확인했습니다. 담당 기사님 방문 일정을 확인해 오늘 안으로 방문 시각을 알려 드리겠습니다. 그때까지 안전을 위해 해당 구역 사용을 잠시 멈춰 주세요.'; },
+    vdraft:function(store,owner){ return '한빛설비 김기사님, '+store+' 설비 이상 건으로 방문 요청드립니다. 금일 방문 가능 시간과 예상 조치 시간을 회신 부탁드립니다. 현장 담당은 '+owner+'님이며 점포 비공개 채널로 연락 주세요.'; }
+  },
+  '위생': {
+    dueIn:4, needsSV:true,
+    action:'위생 상태 확인 후 방역 협력사 점검을 요청하고, 재발 방지 조치를 점주에게 안내',
+    result:'금일 방역 조치, 3일 내 재발 여부 확인',
+    manual:{doc:'위생관리 매뉴얼 v4.0', clause:'제5장 1절 · 위생 이슈 대응',
+      steps:'① 발생 위치·범위 확인 및 사진 기록\n② 해당 구역 즉시 청소·소독\n③ 방역 협력사 점검 요청\n④ 점주에게 재발 방지 수칙 안내\n⑤ 3일 내 재확인'},
+    vendor:{name:'청결케어', person:'이실장', role:'방역·방충 담당', tel:'02-0000-0002',
+      hours:'평일 09:00~21:00 · 주말 10:00~18:00'},
+    draft:function(store,owner){ return owner+'님, 위생 관련 접수 확인했습니다. 오늘 중 방역 담당자가 점검 방문하도록 요청했습니다. 방문 전까지 해당 구역 청소와 환기를 부탁드리고, 조치 후 재발 방지 수칙을 정리해 다시 안내드리겠습니다.'; },
+    vdraft:function(store,owner){ return '청결케어 이실장님, '+store+' 위생 점검 요청드립니다. 금일 방문 가능 시간을 회신 부탁드립니다. 현장 담당은 '+owner+'님입니다.'; }
+  },
+  '물류': {
+    dueIn:24, needsSV:true,
+    action:'발주서와 입고 전표를 대조해 차이를 확정하고, 물류팀에 재출고를 요청한 뒤 점주에게 입고일 회신',
+    result:'다음 배송일에 부족분 입고, 재고 차질 없음',
+    manual:{doc:'물류·발주 매뉴얼 v2.1', clause:'제2장 5절 · 입고 수량 차이',
+      steps:'① 발주서·거래명세서·입고 전표 3종 대조\n② 차이 수량과 금액 확정\n③ 물류팀에 재출고 요청(익일 배송 우선)\n④ 점주에게 입고 예정일 회신\n⑤ 재발 방지를 위해 입고 시 검수 서명 안내'},
+    vendor:{name:'대성물류', person:'박주임', role:'배송·재출고 담당', tel:'02-0000-0003',
+      hours:'평일 09:00~18:00'},
+    draft:function(store,owner){ return owner+'님, 발주 수량 차이 접수 확인했습니다. 발주서와 입고 전표를 대조해 부족분을 확정한 뒤, 다음 배송일에 맞춰 재출고를 요청하겠습니다. 확정 수량과 입고 예정일을 오늘 안으로 다시 알려 드리겠습니다.'; },
+    vdraft:function(store,owner){ return '대성물류 박주임님, '+store+' 발주 수량 차이 건 재출고 요청드립니다. 대조 결과는 별도 정리해 전달드리겠습니다. 다음 배송일 반영 가능 여부 회신 부탁드립니다.'; }
+  },
+  '인사': {
+    dueIn:24, needsSV:true,
+    action:'대체 인력 가용 인원을 확인해 근무표 2안을 만들고, 점주와 확정',
+    result:'이번 주 근무 공백 없이 정상 운영',
+    manual:{doc:'인사·근무관리 매뉴얼 v1.8', clause:'제2장 4절 · 대체 인력',
+      steps:'① 결원 기간과 필요 인원 확정\n② 대체 인력 풀 가용 인원 확인\n③ 근무표 2안 작성(기존 인원 연장 / 대체 인력 투입)\n④ 점주와 확정 후 확정본 배포\n⑤ 급여 반영 사항 인사팀 전달'},
+    vendor:null,
+    draft:function(store,owner){ return owner+'님, 인력 공백 접수 확인했습니다. 대체 인력 가용 인원을 확인해서 근무표 2안을 오늘 안으로 만들어 보내드리겠습니다. 점주님께서 보기 편한 안으로 정하시면 확정본을 바로 배포하겠습니다.'; },
+    vdraft:function(store,owner){ return ''; }
+  },
+  '계약': {
+    dueIn:48, needsSV:false,
+    action:'계약팀에 갱신 안내문 발송을 요청하고 서면(이메일)으로 회신 (SV 현장 조치 불필요)',
+    result:'갱신 3개월 전 서면 안내 완료',
+    manual:{doc:'가맹계약 관리 지침 v2.0', clause:'제6장 · 갱신 안내',
+      steps:'① 갱신 예정일과 계약 조건 확인\n② 변경 사항이 있으면 서면 안내문 작성\n③ 갱신 3개월 전 점주에게 서면 발송\n④ 점주 확인 회신 보관'},
+    vendor:null,
+    draft:function(store,owner){ return owner+'님, 계약 갱신 문의 감사합니다. 갱신 예정일과 수수료 등 변경 내용을 서면으로 정리해 이메일로 보내 드리겠습니다. 받으신 뒤 궁금한 점은 이 채널로 편하게 남겨 주세요.'; },
+    vdraft:function(store,owner){ return ''; }
+  },
+  '마케팅': {
+    dueIn:24, needsSV:false,
+    action:'본사 자료실의 해당 자료 링크를 안내하고, 제작·배포 일정을 회신 (SV 현장 조치 불필요)',
+    result:'점주가 직접 출력·게시, 행사 일정에 맞춰 배포',
+    manual:{doc:'마케팅 자료 배포 지침 v1.4', clause:'제1장 · 매장 게시물',
+      steps:'① 요청 자료의 최신 버전 확인\n② 인쇄 규격(사이즈·용지) 안내\n③ 자료실 링크 전달\n④ 게시 후 사진 회신 요청'},
+    vendor:null,
+    draft:function(store,owner){ return owner+'님, 요청하신 자료는 본사 자료실에서 최신 버전으로 받으실 수 있습니다. 인쇄 규격과 게시 방법을 함께 정리해 링크로 보내 드리겠습니다. 게시 후 사진 한 장만 이 채널로 보내 주시면 확인하겠습니다.'; },
+    vdraft:function(store,owner){ return ''; }
+  },
+  '기타': {
+    dueIn:48, needsSV:false,
+    action:'담당 부서를 확인해 답변 초안을 보완한 뒤 점주에게 안내',
+    result:'담당 부서 회신 후 안내 완료',
+    manual:{doc:'운영 일반 매뉴얼 v1.0', clause:'제1장 · 문의 분류',
+      steps:'① 문의 성격 확인\n② 담당 부서 지정\n③ 담당 부서 확인 후 답변\n④ 필요 시 관련 부서에 전달'},
+    vendor:null,
+    draft:function(store,owner){ return owner+'님, 문의 접수 확인했습니다. 담당 부서 확인 후 정확한 안내를 드리겠습니다. 조금만 기다려 주세요.'; },
+    vdraft:function(store,owner){ return ''; }
+  }
+};
 
 function classify(text){
   var t = text || '', hit = null, i, j;
@@ -159,219 +314,593 @@ function classify(text){
     if(hit) break;
   }
   var type = hit ? hit.type : '기타';
-  var urgency = hit ? hit.urgency : '하';
-  var due = hit ? hit.due : 72;
   var owner = hit ? hit.owner : '운영팀';
   var urgent = false;
   for(i=0;i<URGENT_WORDS.length;i++){
     if(t.indexOf(URGENT_WORDS[i]) >= 0){ urgent = true; break; }
   }
-  if(urgent){ urgency = '상'; if(due > 24) due = 24; }
-  return { type:type, urgency:urgency, due:due, owner:owner };
+  var tpl = TEMPLATES[type] || TEMPLATES['기타'];
+  var urgency = urgent ? '긴급' : (tpl.dueIn <= 24 ? '보통' : '낮음');
+  var dueIn = urgency === '긴급' ? Math.min(tpl.dueIn, 4) : tpl.dueIn;
+  return { type:type, owner:owner, urgency:urgency, dueIn:dueIn, tpl:tpl };
 }
 
-/* ---------- 데이터 (가상) ---------- */
-var H = 3600 * 1000;
-function hAgo(h){ return Date.now() - h * H; }
-
+/* ---------- 데이터 (전부 가상) ---------- */
 var ITEMS = [
-  { id:1, channel:'카톡', store:'A브랜드 대화점', owner:'김점주', at:hAgo(3),
-    text:'어제부터 홀 바닥에 물이 새는데 손님 오기 전에 좀 봐주세요. 오늘 저녁 예약이 있어서 급합니다.' },
-  { id:2, channel:'전화', store:'A브랜드 삼송점', owner:'이점주', at:hAgo(6),
-    text:'이번 달 식자재 발주 물량이 지난달보다 두 박스 적게 온 것 같습니다. 확인 부탁드립니다.' },
-  { id:3, channel:'점검표', store:'A브랜드 일산점', owner:'박점주', at:hAgo(31),
-    text:'정기 점검 결과 냉장고 온도 기록이 누락되었습니다. 재점검 필요.' },
-  { id:4, channel:'메일', store:'A브랜드 행신점', owner:'정점주', at:hAgo(9),
-    text:'신메뉴 프로모션 포스터를 매장에 붙이고 싶은데 인쇄 파일을 받을 수 있을까요?' },
-  { id:5, channel:'카톡', store:'A브랜드 원흥점', owner:'최점주', at:hAgo(28),
-    text:'주방 배수구에서 냄새가 심합니다. 위생 점검 나오실 때 같이 봐주세요.' },
-  { id:6, channel:'전화', store:'A브랜드 대화점', owner:'김점주', at:hAgo(12),
-    text:'알바생 한 명이 이번 주까지만 나온다고 해서 근무표를 다시 짜야 합니다. 도와주세요.' },
-  { id:7, channel:'메일', store:'A브랜드 삼송점', owner:'이점주', at:hAgo(50),
-    text:'계약 갱신 시기와 수수료 변경 내용을 서면으로 받을 수 있을까요?' },
-  { id:8, channel:'점검표', store:'A브랜드 일산점', owner:'박점주', at:hAgo(5),
-    text:'홀 조명 두 개가 나갔습니다. 교체 부품이 필요합니다.' },
-  { id:9, channel:'카톡', store:'A브랜드 행신점', owner:'정점주', at:hAgo(20),
-    text:'배달앱 리뷰에 이물질 이야기가 올라왔습니다. 항의가 들어올까 봐 걱정입니다.' },
-  { id:10, channel:'전화', store:'A브랜드 원흥점', owner:'최점주', at:hAgo(44),
-    text:'직원 교육 이수 확인서를 제출해야 하는데 어디서 받나요?' },
-  { id:11, channel:'메일', store:'A브랜드 화정점', owner:'한점주', at:hAgo(7),
-    text:'주말 행사 쿠폰을 본사에서 만들어 주시는 건지 문의드립니다.' },
-  { id:12, channel:'카톡', store:'A브랜드 화정점', owner:'한점주', at:hAgo(33),
-    text:'냉동고 문이 제대로 닫히지 않습니다. 오늘 밤은 어떻게 버텨야 할까요.' }
+  { id:1, store:'A브랜드 대화점', owner:'김점주', at:hAgo(3.2), dueIn:-5.5,
+    text:'어제부터 홀 바닥 타일 틈으로 물이 새고 있어요. 오늘 저녁 예약이 6팀이라 손님 오기 전에 좀 봐주세요. 미끄러질까 봐 걱정입니다.',
+    type:'시설', urgency:'긴급', assignee:'시설팀', needsSV:true,
+    action:'누수 부위 임시 차단 후 배관 협력사 긴급 출동 일정을 확정하고, 점주에게 방문 시각을 회신',
+    result:'영업 중단 없이 금일 18:00 전 임시 조치, 48시간 내 배관 보수 완료',
+    manual:{doc:'시설 유지보수 매뉴얼 v3.2', clause:'제4장 3절 · 누수·배관',
+      steps:'① 누수 위치와 범위 확인, 미끄럼 방지 안내판 설치\n② 급수 밸브 차단 후 누수 지속 여부 확인\n③ 지정 배관 협력사 긴급 접수(2시간 내 출동)\n④ 점주에게 방문 시각과 조치 경과 안내\n⑤ 보수 전·후 사진을 점포 기록에 남김'},
+    vendor:{name:'한빛설비(주)', person:'김기사', role:'배관 A/S 담당', tel:'02-0000-0001',
+      hours:'평일 08:00~20:00 · 긴급 출동 2시간 내'},
+    draft:'김점주님, 홀 바닥 누수 접수 확인했습니다. 오늘 15시까지 한빛설비 기사님이 방문해 임시 차단 조치를 하고, 내일 오전에 배관 보수를 진행할 예정입니다. 예약 손님이 오시기 전에 바닥 안전 확인까지 마치겠습니다. 기사님 출발 30분 전에 다시 연락드리겠습니다.',
+    vdraft:'한빛설비 김기사님, A브랜드 대화점 홀 바닥 누수 건 긴급 요청드립니다. 금일 15시 방문이 가능하신지, 어려우시면 가장 빠른 시간과 예상 조치 시간을 회신 부탁드립니다. 현장 담당은 김점주님이며, 점포 비공개 채널로 연락 주세요.',
+    sends:[{to:'store', at:hAgo(2.4)}] },
+
+  { id:2, store:'A브랜드 삼송점', owner:'이점주', at:hAgo(6), dueIn:8,
+    text:'이번 달 식자재 발주 물량이 지난달보다 두 박스 적게 온 것 같습니다. 입고 전표는 가지고 있는데 확인 부탁드립니다.',
+    type:'물류', urgency:'보통', assignee:'물류팀', needsSV:true,
+    action:'발주서와 입고 전표를 대조해 부족분을 확정하고, 물류팀에 재출고를 요청한 뒤 점주에게 입고일 회신',
+    result:'다음 배송일에 부족분 2박스 입고, 주말 재고 차질 없음',
+    manual:{doc:'물류·발주 매뉴얼 v2.1', clause:'제2장 5절 · 입고 수량 차이',
+      steps:'① 발주서·거래명세서·입고 전표 3종 대조\n② 차이 수량과 금액 확정\n③ 물류팀에 재출고 요청(익일 배송 우선)\n④ 점주에게 입고 예정일 회신\n⑤ 입고 시 검수 서명 안내'},
+    vendor:{name:'대성물류', person:'박주임', role:'배송·재출고 담당', tel:'02-0000-0003',
+      hours:'평일 09:00~18:00'},
+    draft:'이점주님, 발주 수량 차이 접수 확인했습니다. 발주서와 입고 전표를 대조해 부족분을 확정한 뒤, 다음 배송일에 맞춰 재출고를 요청하겠습니다. 확정 수량과 입고 예정일을 오늘 안으로 다시 알려 드리겠습니다.',
+    vdraft:'대성물류 박주임님, A브랜드 삼송점 발주 수량 차이 건 재출고 요청드립니다. 대조 결과는 별도 정리해 전달드리겠습니다. 다음 배송일 반영 가능 여부 회신 부탁드립니다.',
+    sends:[] },
+
+  { id:3, store:'A브랜드 일산점', owner:'박점주', at:hAgo(31), dueIn:30,
+    text:'정기 점검에서 냉장고 온도 기록이 빠졌다고 나왔습니다. 어떻게 다시 제출하면 되나요?',
+    type:'위생', urgency:'보통', assignee:'위생팀', needsSV:false,
+    action:'최근 7일 온도 기록 보완 입력 방법을 안내하고, 위생 담당자에게 재제출 (SV 현장 조치 불필요)',
+    result:'재점검 1회로 종결, 위생 등급 유지',
+    manual:{doc:'위생관리 매뉴얼 v4.0', clause:'제3장 2절 · 온도 기록',
+      steps:'① 누락 기간 확인(최근 7일)\n② 온도 기록 앱에서 보완 입력\n③ 위생 담당자에게 재제출 요청\n④ 재점검 결과 점포 기록에 보관'},
+    vendor:null,
+    draft:'박점주님, 온도 기록 누락 건 안내드립니다. 최근 7일 기록을 온도 기록 앱에서 다시 입력하시면 됩니다. 입력 방법을 순서대로 정리해 보내 드리고, 제출 후 위생 담당자에게 재점검을 요청하겠습니다.',
+    vdraft:'',
+    sends:[{to:'store', at:hAgo(29)}] },
+
+  { id:4, store:'A브랜드 행신점', owner:'정점주', at:hAgo(9), dueIn:50,
+    text:'신메뉴 프로모션 포스터를 매장에 붙이고 싶은데 인쇄용 파일을 받을 수 있을까요?',
+    type:'마케팅', urgency:'낮음', assignee:'마케팅팀', needsSV:false,
+    action:'본사 자료실의 인쇄용 파일 링크를 안내 (SV 현장 조치 불필요)',
+    result:'점주가 직접 출력해 매장 게시',
+    manual:{doc:'마케팅 자료 배포 지침 v1.4', clause:'제1장 · 매장 게시물',
+      steps:'① 최신 버전 포스터 확인\n② 인쇄 규격(A2·용지 종류) 안내\n③ 자료실 링크 전달\n④ 게시 후 사진 회신 요청'},
+    vendor:null,
+    draft:'정점주님, 신메뉴 포스터 인쇄용 파일 보내 드립니다. A2 크기로 출력하시면 매장 입구에 잘 맞습니다. 게시 후 사진 한 장만 이 채널로 보내 주시면 확인하겠습니다.',
+    vdraft:'',
+    sends:[{to:'store', at:hAgo(7)}] },
+
+  { id:5, store:'A브랜드 원흥점', owner:'최점주', at:hAgo(28), dueIn:-2,
+    text:'주방 배수구에서 냄새가 심합니다. 손님 테이블까지 올라오는 것 같아요. 위생 점검 나오실 때 같이 봐주세요.',
+    type:'위생', urgency:'긴급', assignee:'위생팀', needsSV:true,
+    action:'방역 협력사 긴급 점검을 요청하고, 배수구 트랩 교체 필요 여부를 확인',
+    result:'금일 방역 조치 완료, 3일 내 재발 여부 확인',
+    manual:{doc:'위생관리 매뉴얼 v4.0', clause:'제5장 1절 · 악취·방역',
+      steps:'① 악취 발생 지점(배수구·트랩) 확인\n② 배수구 청소·소독 및 환기\n③ 방역 협력사 긴급 점검 요청\n④ 트랩 교체 필요 여부 판단\n⑤ 3일 내 재확인 후 점포 기록'},
+    vendor:{name:'청결케어', person:'이실장', role:'방역·방충 담당', tel:'02-0000-0002',
+      hours:'평일 09:00~21:00 · 주말 10:00~18:00'},
+    draft:'최점주님, 주방 배수구 악취 접수 확인했습니다. 오늘 오후 방역 담당자와 시설 기사가 함께 방문해 배수구 상태와 트랩을 확인하겠습니다. 방문 전까지 배수구 뚜껑을 닫고 환기를 부탁드립니다. 조치 후 3일 뒤 재확인까지 챙기겠습니다.',
+    vdraft:'청결케어 이실장님, A브랜드 원흥점 주방 배수구 악취 건 긴급 점검 요청드립니다. 금일 오후 방문 가능 시간과 트랩 교체 필요 여부 확인 가능 여부를 회신 부탁드립니다.',
+    sends:[] },
+
+  { id:6, store:'A브랜드 대화점', owner:'김점주', at:hAgo(12), dueIn:20,
+    text:'알바생 한 명이 이번 주까지만 나온다고 합니다. 다음 주 근무표를 다시 짜야 하는데 도와주실 수 있나요?',
+    type:'인사', urgency:'보통', assignee:'인사팀', needsSV:true,
+    action:'대체 인력 가용 인원을 확인해 근무표 2안을 만들고, 점주와 확정',
+    result:'이번 주 근무 공백 없이 정상 운영',
+    manual:{doc:'인사·근무관리 매뉴얼 v1.8', clause:'제2장 4절 · 대체 인력',
+      steps:'① 결원 기간과 필요 인원 확정\n② 대체 인력 풀 가용 인원 확인\n③ 근무표 2안 작성(기존 인원 연장 / 대체 인력 투입)\n④ 점주 확정 후 확정본 배포\n⑤ 급여 반영 사항 인사팀 전달'},
+    vendor:null,
+    draft:'김점주님, 인력 공백 접수 확인했습니다. 대체 인력 가용 인원을 확인해서 다음 주 근무표 2안을 오늘 안으로 만들어 보내드리겠습니다. 보기 편한 안으로 정해 주시면 확정본을 바로 배포하겠습니다.',
+    vdraft:'',
+    sends:[] },
+
+  { id:7, store:'A브랜드 삼송점', owner:'이점주', at:hAgo(50), dueIn:70,
+    text:'계약 갱신 시기와 수수료 변경 내용을 서면으로 받아볼 수 있을까요?',
+    type:'계약', urgency:'낮음', assignee:'계약팀', needsSV:false,
+    action:'계약팀에 갱신 안내문 발송을 요청하고 서면(이메일)으로 회신 (SV 현장 조치 불필요)',
+    result:'갱신 3개월 전 서면 안내 완료',
+    manual:{doc:'가맹계약 관리 지침 v2.0', clause:'제6장 · 갱신 안내',
+      steps:'① 갱신 예정일과 계약 조건 확인\n② 변경 사항이 있으면 서면 안내문 작성\n③ 갱신 3개월 전 점주에게 서면 발송\n④ 점주 확인 회신 보관'},
+    vendor:null,
+    draft:'이점주님, 계약 갱신 문의 감사합니다. 갱신 예정일과 수수료 등 변경 내용을 서면으로 정리해 이메일로 보내 드리겠습니다. 받으신 뒤 궁금한 점은 이 채널로 편하게 남겨 주세요.',
+    vdraft:'',
+    sends:[{to:'store', at:hAgo(46)}] },
+
+  { id:8, store:'A브랜드 일산점', owner:'박점주', at:hAgo(5), dueIn:3,
+    text:'홀 조명 두 개가 나갔습니다. 교체 부품이 필요한데 언제쯤 받을 수 있을까요?',
+    type:'시설', urgency:'보통', assignee:'시설팀', needsSV:true,
+    action:'전기 협력사에 부품 재고와 방문 일정을 확인한 뒤 점주에게 회신',
+    result:'3일 내 조명 교체 완료',
+    manual:{doc:'시설 유지보수 매뉴얼 v3.2', clause:'제4장 1절 · 전기·조명',
+      steps:'① 소등 위치·수량 확인\n② 부품 규격 확인(램프·안정기)\n③ 전기 협력사 재고 확인 및 방문 요청\n④ 점주에게 교체 일정 회신\n⑤ 교체 후 점포 기록'},
+    vendor:{name:'밝은전기', person:'정기사', role:'전기·조명 담당', tel:'02-0000-0004',
+      hours:'평일 09:00~18:00'},
+    draft:'박점주님, 홀 조명 2개 소등 접수 확인했습니다. 부품 규격을 확인해 전기 기사님 방문 일정을 잡고, 3일 안에 교체하도록 하겠습니다. 방문 날짜가 정해지면 바로 알려 드리겠습니다.',
+    vdraft:'밝은전기 정기사님, A브랜드 일산점 홀 조명 2개 소등 건 부품 재고와 방문 가능 일정 회신 부탁드립니다. 램프 규격은 현장 사진으로 전달드리겠습니다.',
+    sends:[] },
+
+  { id:9, store:'A브랜드 행신점', owner:'정점주', at:hAgo(20), dueIn:2,
+    text:'배달앱 리뷰에 이물질 이야기가 올라왔습니다. 손님이 항의하면 어떻게 해야 할까요?',
+    type:'위생', urgency:'긴급', assignee:'위생팀', needsSV:true,
+    action:'리뷰 원문 확인과 사실관계 정리 후 본사 위생팀에 보고, 24시간 내 공식 답변 등록',
+    result:'리뷰 24시간 내 대응 완료, 재발 방지 점검 1회',
+    manual:{doc:'고객 클레임 대응 매뉴얼 v3.0', clause:'제5장 2절 · 이물 클레임',
+      steps:'① 리뷰 원문과 주문 정보 확인\n② 해당 시간대 조리·포장 기록 확인\n③ 본사 위생팀에 즉시 보고\n④ 점주에게 응대 문구 전달(사과·조치 안내)\n⑤ 24시간 내 공식 답변 등록, 재발 방지 점검'},
+    vendor:null,
+    draft:'정점주님, 리뷰 관련 접수 확인했습니다. 먼저 해당 주문의 조리·포장 기록을 확인하고 본사 위생팀에 보고하겠습니다. 손님 항의가 오면 먼저 사과드리고, 확인 중이라는 점과 조치 계획을 안내해 주세요. 공식 답변 문구는 오늘 안으로 정리해 드리겠습니다.',
+    vdraft:'',
+    sends:[] },
+
+  { id:10, store:'A브랜드 원흥점', owner:'최점주', at:hAgo(44), dueIn:40,
+    text:'직원 교육 이수 확인서를 제출해야 하는데 어디서 받나요?',
+    type:'인사', urgency:'낮음', assignee:'인사팀', needsSV:false,
+    action:'교육 이수 확인서 발급 링크를 안내하고 제출 기한을 확인 (SV 현장 조치 불필요)',
+    result:'확인서 발급·제출 완료',
+    manual:{doc:'인사·근무관리 매뉴얼 v1.8', clause:'제3장 1절 · 교육 이수',
+      steps:'① 교육 이수 이력 확인\n② 발급 링크 안내\n③ 제출 기한 확인\n④ 제출 여부 회신'},
+    vendor:null,
+    draft:'최점주님, 교육 이수 확인서는 교육 포털에서 직접 발급받으실 수 있습니다. 발급 링크와 제출 기한을 정리해 보내 드리겠습니다. 발급 후 이 채널로 한 번만 알려 주세요.',
+    vdraft:'',
+    sends:[{to:'store', at:hAgo(41)}] },
+
+  { id:11, store:'A브랜드 화정점', owner:'한점주', at:hAgo(7), dueIn:26,
+    text:'주말 행사 쿠폰을 본사에서 만들어 주시는 건지 궁금합니다. 매장에서 직접 인쇄해도 되나요?',
+    type:'마케팅', urgency:'보통', assignee:'마케팅팀', needsSV:false,
+    action:'마케팅팀에 행사 쿠폰 제작 여부를 확인하고, 점주에게 제작·배포 일정 회신',
+    result:'행사 3일 전 쿠폰 배포 완료',
+    manual:{doc:'마케팅 자료 배포 지침 v1.4', clause:'제2장 · 행사 쿠폰',
+      steps:'① 행사 일정과 쿠폰 조건 확인\n② 본사 제작 여부 확정\n③ 제작 시 배포 일정 안내 / 직접 인쇄 시 규격 안내\n④ 행사 후 사용 수량 회신'},
+    vendor:null,
+    draft:'한점주님, 주말 행사 쿠폰 문의 확인했습니다. 본사 제작 여부를 마케팅팀에 확인하고, 행사 3일 전까지 받으실 수 있도록 일정을 맞추겠습니다. 매장에서 직접 인쇄하실 경우 규격도 함께 안내드리겠습니다.',
+    vdraft:'',
+    sends:[] },
+
+  { id:12, store:'A브랜드 화정점', owner:'한점주', at:hAgo(1.5), dueIn:5,
+    text:'냉동고 문이 제대로 닫히지 않습니다. 오늘 밤은 어떻게 버텨야 할까요? 안에 식자재가 많이 있어요.',
+    type:'시설', urgency:'긴급', assignee:'시설팀', needsSV:true,
+    action:'임시 밀봉과 식자재 이동을 안내한 뒤 냉동설비 야간 A/S를 접수',
+    result:'금일 22:00 전 기사 방문, 식자재 폐기 최소화',
+    manual:{doc:'시설 유지보수 매뉴얼 v3.2', clause:'제4장 4절 · 냉동·냉장 설비 이상',
+      steps:'① 냉동고 온도 확인 및 식자재 상태 점검\n② 문 패킹 임시 밀봉(테이프·비닐)\n③ 보관 가능한 식자재는 다른 냉동고로 이동\n④ 냉동설비 협력사 야간 A/S 접수\n⑤ 폐기 발생 시 사진과 수량 기록'},
+    vendor:{name:'아이스텍(주)', person:'오기사', role:'냉동설비 A/S 담당', tel:'02-0000-0005',
+      hours:'24시간 당직 · 야간 출동 가능'},
+    draft:'한점주님, 냉동고 문 닫힘 불량 접수 확인했습니다. 지금 바로 문 패킹을 테이프로 임시 밀봉하시고, 상하기 쉬운 식자재는 다른 냉동고로 옮겨 주세요. 아이스텍 야간 A/S에 접수했고, 오늘 22시 전 방문 예정입니다. 방문 시각이 정해지면 바로 연락드리겠습니다.',
+    vdraft:'아이스텍 오기사님, A브랜드 화정점 냉동고 문 닫힘 불량 건 야간 긴급 요청드립니다. 금일 22시 전 방문 가능 여부와 예상 조치 시간을 회신 부탁드립니다. 식자재 보관 때문에 조속한 방문이 필요합니다.',
+    sends:[{to:'store', at:hAgo(1.2)}] }
 ];
 
-/* 저장된 추가 문의 복원 */
-try{
-  var saved = JSON.parse(localStorage.getItem('svdesk_added') || '[]');
-  for(var s=0;s<saved.length;s++){ ITEMS.push(saved[s]); }
-  var lastId = localStorage.getItem('svdesk_lastid');
-  if(lastId){ window.__nextId = parseInt(lastId,10) + 1; }
-}catch(e){}
-if(!window.__nextId){
-  var mx = 0;
-  for(var m=0;m<ITEMS.length;m++){ if(ITEMS[m].id > mx) mx = ITEMS[m].id; }
-  window.__nextId = mx + 1;
+/* ---------- 저장/복원 ---------- */
+var SAVE_KEY = 'svdesk_v2_state';
+var ADD_KEY  = 'svdesk_v2_added';
+
+function loadState(){
+  var saved = {}, added = [];
+  try{ saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); }catch(e){ saved = {}; }
+  try{ added = JSON.parse(localStorage.getItem(ADD_KEY) || '[]'); }catch(e){ added = []; }
+  added.forEach(function(a){
+    a.dueAt = a.dueAt || (Date.now() + (a.dueIn || 4) * H);
+    a.sends = a.sends || [];
+    ITEMS.push(a);
+  });
+  ITEMS.forEach(function(it){
+    if(!it.dueAt) it.dueAt = Date.now() + it.dueIn * H;
+    if(!it.sends) it.sends = [];
+    var s = saved['i' + it.id];
+    if(s){
+      if(typeof s.draft === 'string') it.draft = s.draft;
+      if(typeof s.vdraft === 'string') it.vdraft = s.vdraft;
+      if(s.sends) it.sends = s.sends;
+    }
+  });
 }
 
-/* 분류 결과를 각 항목에 붙임 */
-for(var k=0;k<ITEMS.length;k++){
-  var c = classify(ITEMS[k].text);
-  ITEMS[k].type = c.type;
-  ITEMS[k].urgency = c.urgency;
-  ITEMS[k].due = c.due;
-  if(!ITEMS[k].assignee) ITEMS[k].assignee = c.owner;
-  ITEMS[k].byHuman = false;
+function saveAll(){
+  var map = {}, added = [];
+  ITEMS.forEach(function(it){
+    map['i' + it.id] = { draft:it.draft, vdraft:it.vdraft, sends:it.sends };
+    if(it.added){ added.push(it); }
+  });
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify(map));
+    localStorage.setItem(ADD_KEY, JSON.stringify(added));
+  }catch(e){}
 }
 
-/* ---------- 계산 ---------- */
-function dueAt(it){ return it.at + it.due * H; }
-function isOver(it){ return Date.now() > dueAt(it); }
-function hoursLeft(it){ return (dueAt(it) - Date.now()) / H; }
-function fmt(at){
-  var d = new Date(at);
+/* ---------- 계산·표기 ---------- */
+function dueAt(it){ return it.dueAt; }
+function isOver(it){ return Date.now() > it.dueAt; }
+function hoursLeft(it){ return (it.dueAt - Date.now()) / H; }
+function fmt(ts){
+  var d = new Date(ts);
   var hh = ('0'+d.getHours()).slice(-2), mm = ('0'+d.getMinutes()).slice(-2);
   var days = ['일','월','화','수','목','금','토'];
   return (d.getMonth()+1) + '/' + d.getDate() + '(' + days[d.getDay()] + ') ' + hh + ':' + mm;
 }
-function urgClass(u){ return u === '상' ? 'urg-high' : (u === '중' ? 'urg-mid' : 'urg-low'); }
+function dueLabel(it){
+  var h = hoursLeft(it);
+  if(h < 0) return Math.max(1, Math.round(-h)) + '시간 초과';
+  if(h < 1) return '1시간 이내';
+  if(h < 48) return 'D-' + Math.round(h) + '시간';
+  return 'D-' + Math.round(h / 24) + '일';
+}
+function urnClass(u){ return u === '긴급' ? 'urg-high' : (u === '보통' ? 'urg-mid' : 'urg-low'); }
 function esc(t){
-  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function hasSend(it, to){
+  for(var i=0;i<it.sends.length;i++){ if(it.sends[i].to === to) return it.sends[i]; }
+  return null;
+}
+function statusPill(it){
+  var s = hasSend(it,'store'), v = hasSend(it,'vendor');
+  if(s && v) return '<span class="pill sent">답변·업체요청 발송</span>';
+  if(s) return '<span class="pill sent">답변 발송</span>';
+  if(v) return '<span class="pill sent">업체요청 발송</span>';
+  return '<span class="pill wait">답변 미발송</span>';
+}
+function getItem(id){
+  for(var i=0;i<ITEMS.length;i++){ if(ITEMS[i].id === id) return ITEMS[i]; }
+  return null;
 }
 
-/* ---------- 화면 1 ---------- */
+/* ---------- 화면 1 : 접수함 ---------- */
+var FILTER = 'all';
 function render1(){
-  var over = 0, high = 0, i;
-  for(i=0;i<ITEMS.length;i++){ if(isOver(ITEMS[i])) over++; if(ITEMS[i].urgency === '상') high++; }
+  var over = 0, unsent = 0, high = 0, act = 0, i;
+  for(i=0;i<ITEMS.length;i++){
+    var it = ITEMS[i];
+    if(isOver(it)) over++;
+    if(!hasSend(it,'store')) unsent++;
+    if(it.urgency === '긴급') high++;
+    if(it.needsSV) act++;
+  }
   document.getElementById('stat1').innerHTML =
     '<div><b>' + ITEMS.length + '</b><span>이번 주 접수</span></div>' +
-    '<div><b>' + high + '</b><span>긴급(상)</span></div>' +
-    '<div class="bad"><b>' + over + '</b><span>기한 초과</span></div>';
+    '<div><b>' + high + '</b><span>긴급</span></div>' +
+    '<div><b>' + act + '</b><span>SV 조치 필요</span></div>' +
+    '<div class="bad"><b>' + over + '</b><span>DUE DATE 초과</span></div>' +
+    '<div><b>' + unsent + '</b><span>답변 미발송</span></div>';
 
-  var sorted = ITEMS.slice().sort(function(a,b){ return b.at - a.at; });
-  var html = '';
-  for(i=0;i<sorted.length;i++){
-    var it = sorted[i];
-    html += '<div class="card click ' + (isOver(it) ? 'over' : '') + '" onclick="go(2,' + it.id + ')">' +
-      '<div class="row"><div class="meta">' + it.channel + ' · ' + esc(it.store) + ' · ' + esc(it.owner) + ' · ' + fmt(it.at) + '</div>' +
-      '<div>' + (isOver(it) ? '<span class="pill urg-high">기한 초과</span>' : '') +
-      '<span class="pill type">' + it.type + '</span>' +
-      '<span class="pill ' + urgClass(it.urgency) + '">긴급도 ' + it.urgency + '</span>' +
-      '<span class="pill">' + it.due + '시간 기한</span></div></div>' +
-      '<p class="txt">' + esc(it.text) + '</p></div>';
+  var chips = [['all','전체'],['urgent','긴급'],['unsent','답변 미발송'],['over','기한 초과'],['act','SV 조치 필요']];
+  var fh = '';
+  for(i=0;i<chips.length;i++){
+    fh += '<button class="chip ' + (FILTER === chips[i][0] ? 'on' : '') + '" onclick="setFilter(\'' + chips[i][0] + '\')">' + chips[i][1] + '</button> ';
   }
+  document.getElementById('filters').innerHTML = fh;
+
+  var list = ITEMS.slice().filter(function(it){
+    if(FILTER === 'urgent') return it.urgency === '긴급';
+    if(FILTER === 'unsent') return !hasSend(it,'store');
+    if(FILTER === 'over') return isOver(it);
+    if(FILTER === 'act') return it.needsSV;
+    return true;
+  });
+  list.sort(function(a,b){
+    var ao = isOver(a) ? 0 : 1, bo = isOver(b) ? 0 : 1;
+    if(ao !== bo) return ao - bo;
+    return a.dueAt - b.dueAt;
+  });
+
+  var html = '';
+  for(i=0;i<list.length;i++){
+    var x = list[i];
+    html += '<div class="card click ' + (isOver(x) ? 'over' : '') + '" onclick="go(2,' + x.id + ')">' +
+      '<div class="row"><div class="meta">🔒 ' + esc(x.store) + ' · ' + esc(x.owner) + ' · ' + fmt(x.at) + ' 접수</div>' +
+      '<div>' + (isOver(x) ? '<span class="pill due-over">' + dueLabel(x) + '</span>' : '') +
+      '<span class="pill type">' + x.type + '</span>' +
+      '<span class="pill ' + urnClass(x.urgency) + '">긴급도 ' + x.urgency + '</span>' +
+      statusPill(x) + '</div></div>' +
+      '<p class="txt">' + esc(x.text) + '</p>' +
+      '<div class="row" style="margin-top:8px"><span class="meta">DUE DATE ' + fmt(x.dueAt) + '</span>' +
+      '<span class="meta">' + (x.needsSV ? 'SV 조치 필요' : '안내 답변으로 종결') + '</span></div>' +
+      '</div>';
+  }
+  if(!list.length) html = '<div class="card meta">해당하는 접수 건이 없습니다.</div>';
   document.getElementById('list1').innerHTML = html;
 }
+function setFilter(f){ FILTER = f; render1(); }
 
-/* ---------- 화면 2 ---------- */
+/* ---------- 화면 2 : 상세 ---------- */
 var current = null;
+
 function render2(id){
-  var it = null, i;
-  for(i=0;i<ITEMS.length;i++){ if(ITEMS[i].id === id){ it = ITEMS[i]; break; } }
-  if(!it){ document.getElementById('detail').innerHTML = '<div class="card meta">접수함에서 문의를 선택하세요.</div>'; return; }
+  var it = (id != null) ? getItem(id) : current;
+  var host = document.getElementById('detail');
+  if(!it){ host.innerHTML = '<div class="card meta">접수함에서 건을 선택하세요.</div>'; return; }
   current = it;
-  var left = hoursLeft(it);
-  var state = left > 0
-    ? '기한까지 ' + Math.max(1, Math.round(left)) + '시간 남음'
-    : '기한 ' + Math.abs(Math.round(left)) + '시간 초과';
-  document.getElementById('detail').innerHTML =
-    '<div class="card">' +
-      '<div class="row"><h3 style="margin:0">' + it.channel + ' · ' + esc(it.store) + ' · ' + esc(it.owner) + '</h3>' +
-        '<span class="meta">' + fmt(it.at) + ' 접수</span></div>' +
-      '<p class="txt" style="font-size:18px;margin-top:14px">' + esc(it.text) + '</p>' +
+  var over = isOver(it);
+  var sSent = hasSend(it,'store'), vSent = hasSend(it,'vendor');
+
+  var html = '';
+
+  /* 원문 */
+  html += '<div class="card">' +
+    '<div class="row"><div class="meta">🔒 ' + esc(it.store) + ' 전용 1:1 비공개 카카오채널 · ' + fmt(it.at) + ' 접수</div>' +
+    '<div>' + statusPill(it) + '</div></div>' +
+    '<div class="kakao" style="margin-top:12px">' +
+      '<div class="from">' + esc(it.owner) + ' · 카카오채널 1:1</div>' +
+      esc(it.text) +
     '</div>' +
-    '<div class="card">' +
-      '<h3 style="margin-top:0">자동 분류 결과 (규칙 기반 데모)</h3>' +
-      '<div class="row">' +
-        '<div><span class="pill type">유형 ' + it.type + '</span>' +
-        '<span class="pill ' + urgClass(it.urgency) + '">긴급도 ' + it.urgency + '</span>' +
-        '<span class="pill">처리 기한 ' + it.due + '시간</span></div>' +
-        '<span class="assignee">담당 ' + it.assignee + '</span>' +
+    '<p class="note">이 내용은 ' + esc(it.store) + ' 비공개 채널에서만 접수되었고, 다른 점포에는 표시되지 않습니다. ' +
+      'SV가 옮겨 적은 것이 아니라 자동으로 분류되어 이 화면에 떠 있습니다.</p>' +
+    '</div>';
+
+  /* 자동 분류 */
+  html += '<div class="card">' +
+    '<h3 style="margin-top:0">자동 분류 결과 (규칙 기반 데모)</h3>' +
+    '<div class="row"><div>' +
+      '<span class="pill type">유형 ' + it.type + '</span>' +
+      '<span class="pill ' + urnClass(it.urgency) + '">긴급도 ' + it.urgency + '</span>' +
+      '<span class="pill">담당 ' + esc(it.assignee) + '</span>' +
+      '<span class="pill ' + (it.needsSV ? 'urg-mid' : 'urg-low') + '">' + (it.needsSV ? 'SV 조치 필요' : '안내형') + '</span>' +
+    '</div></div>' +
+    '<p class="txt" style="margin-top:12px">판정 근거: 문의 문장에서 <b>' + it.type + '</b> 관련 표현을 찾았고, ' +
+      (it.urgency === '긴급'
+        ? '손님 응대·즉시 조치가 필요한 표현이 있어 <b>긴급</b>으로 올렸습니다.'
+        : it.urgency === '보통'
+          ? '운영에 영향은 있으나 당일 즉시 조치는 아닌 것으로 보고 <b>보통</b>으로 두었습니다.'
+          : '일정 조정으로 처리 가능한 안내 건으로 보고 <b>낮음</b>으로 두었습니다.') +
+    '</p>' +
+  '</div>';
+
+  /* SV 행동 가이드 */
+  html += '<div class="guide">' +
+    '<div class="row">' +
+      '<div><div class="meta" style="margin-bottom:2px">DUE DATE (마감 기한)</div>' +
+        '<div class="duebig ' + (over ? 'overdue' : '') + '">' + fmt(it.dueAt) + '</div></div>' +
+      '<div style="text-align:right"><span class="pill ' + urnClass(it.urgency) + '">긴급도 ' + it.urgency + '</span>' +
+        (over ? '<span class="pill due-over">' + dueLabel(it) + '</span>' : '<span class="pill">' + dueLabel(it) + '</span>') +
       '</div>' +
-      '<p class="txt" style="margin-top:14px">판정 근거: 문의 문장에서 <b>' + it.type + '</b> 관련 표현을 찾았고, ' +
-        (it.urgency === '상' ? '손님 응대·즉시 조치가 필요한 표현이 있어 <b>긴급도 상</b>으로 올렸습니다.' :
-         it.urgency === '중' ? '운영에 영향은 있으나 당일 조치는 아닌 것으로 보고 <b>긴급도 중</b>으로 두었습니다.' :
-         '일정 조정으로 처리 가능한 건으로 보고 <b>긴급도 하</b>로 두었습니다.') +
-      '</p>' +
-      '<p class="txt" style="color:' + (left > 0 ? '#2f7d4f' : '#c0392b') + ';font-weight:600">' + state + '</p>' +
     '</div>' +
-    '<div class="card"><div class="row">' +
-      '<span class="meta">담당자 확인 후 배정합니다. 자동 배정은 제안일 뿐입니다.</span>' +
-      '<button class="act" onclick="confirmAssign()">담당 확정</button>' +
-    '</div></div>';
+    '<dl class="kv">' +
+      '<dt>요구되는 행동</dt><dd>' + esc(it.action) + '</dd>' +
+      '<dt>예상 결과</dt><dd>' + esc(it.result) + '</dd>' +
+      '<dt>확인할 근거</dt><dd>' + esc(it.manual.doc) + ' · ' + esc(it.manual.clause) +
+        (it.vendor ? ' / ' + esc(it.vendor.name) + ' ' + esc(it.vendor.person) : ' / 협력업체 없음(내부 처리)') + '</dd>' +
+    '</dl>' +
+    (it.needsSV ? '' : '<p class="note" style="margin-bottom:0">이 건은 SV의 현장 조치 없이 안내 답변 발송으로 종결됩니다.</p>') +
+  '</div>';
+
+  /* 근거 1: 매뉴얼 */
+  html += '<div class="card">' +
+    '<h3 style="margin-top:0">근거 ① 회사 내 매뉴얼</h3>' +
+    '<div class="source">' +
+      '<div class="ttl">' + esc(it.manual.doc) + ' · ' + esc(it.manual.clause) + '</div>' +
+      '<div class="steps">' + esc(it.manual.steps) + '</div>' +
+    '</div>' +
+  '</div>';
+
+  /* 근거 2: 협력업체 */
+  html += '<div class="card">' +
+    '<h3 style="margin-top:0">근거 ② 해당 서비스업체 담당자 정보</h3>';
+  if(it.vendor){
+    html += '<div class="source">' +
+      '<div class="ttl">' + esc(it.vendor.name) + ' · ' + esc(it.vendor.role) + '</div>' +
+      '<div class="vrow">' +
+        '<div><span>담당자</span>' + esc(it.vendor.person) + '</div>' +
+        '<div><span>연락처</span><span class="tel">' + esc(it.vendor.tel) + '</span></div>' +
+        '<div><span>운영·출동</span>' + esc(it.vendor.hours) + '</div>' +
+      '</div>' +
+      '<p class="note" style="margin-bottom:0">SV데스크 등록 협력업체 · 계약 단가 적용 (가상 정보)</p>' +
+    '</div>';
+  } else {
+    html += '<div class="source"><div class="ttl">협력업체 없음 — 내부 처리</div>' +
+      '<div class="steps">이 건은 협력업체 출동 없이 본사 담당 부서에서 안내·조치합니다.</div></div>';
+  }
+  html += '</div>';
+
+  /* 답변 초안 (점주) */
+  html += '<div class="card">' +
+    '<h3 style="margin-top:0">답변 초안 · 점주에게 발송' + (sSent ? ' <span class="pill sent">' + fmt(sSent.at) + ' 발송</span>' : '') + '</h3>' +
+    '<div class="draftbox">' +
+      '<div class="lbl">점주에게 보낼 답변 (매뉴얼·협력업체 정보가 반영된 초안 · 직접 수정 가능)</div>' +
+      '<textarea id="draft-store" oninput="upd(\'draft\')">' + esc(it.draft) + '</textarea>' +
+      '<div class="btnrow">' +
+        '<button class="act kakao" onclick="sendTo(\'store\')">점주에게 발송</button>' +
+        '<span class="meta">' + (sSent ? '마지막 발송 ' + fmt(sSent.at) : '아직 발송하지 않았습니다') + '</span>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+
+  /* 협력업체 요청 초안 */
+  html += '<div class="card">' +
+    '<h3 style="margin-top:0">협력업체 요청 초안 · A/S에 발송' + (vSent ? ' <span class="pill sent">' + fmt(vSent.at) + ' 발송</span>' : '') + '</h3>';
+  if(it.vendor){
+    html += '<div class="draftbox">' +
+      '<div class="lbl">' + esc(it.vendor.name) + ' ' + esc(it.vendor.person) + '님께 보낼 요청 (직접 수정 가능)</div>' +
+      '<textarea id="draft-vendor" oninput="upd(\'vdraft\')">' + esc(it.vdraft) + '</textarea>' +
+      '<div class="btnrow">' +
+        '<button class="act vendor" onclick="sendTo(\'vendor\')">협력업체(A/S)에 발송</button>' +
+        '<span class="meta">' + (vSent ? '마지막 발송 ' + fmt(vSent.at) : '아직 요청하지 않았습니다') + '</span>' +
+      '</div>' +
+    '</div>';
+  } else {
+    html += '<p class="note" style="margin-top:0">이 건은 협력업체 요청 대상이 아닙니다(내부 처리). 점주 안내로 종결됩니다.</p>';
+  }
+  html += '</div>';
+
+  /* 발송 기록 */
+  html += '<div class="card"><h3 style="margin-top:0">발송 기록</h3>';
+  if(it.sends.length){
+    html += '<ul class="log">';
+    for(var i=it.sends.length-1;i>=0;i--){
+      var s = it.sends[i];
+      html += '<li><b>' + (s.to === 'store' ? '점주에게 발송' : '협력업체에 발송') + '</b> · <span class="t">' + fmt(s.at) + '</span>' +
+        '<div class="meta" style="margin-top:4px;white-space:pre-wrap">' + esc(s.body || '') + '</div></li>';
+    }
+    html += '</ul>';
+  } else {
+    html += '<p class="note" style="margin-top:0">아직 발송 기록이 없습니다.</p>';
+  }
+  html += '<p class="note">데모에서는 실제 카카오톡·메일이 발송되지 않습니다. 발송 상태와 시각만 이 화면에 기록됩니다.</p></div>';
+
+  host.innerHTML = html;
 }
 
-function confirmAssign(){
-  if(!current || current.byHuman) return;
-  current.byHuman = true;
-  document.getElementById('detail').insertAdjacentHTML('beforeend',
-    '<div class="card okrow"><p class="txt" style="margin:0"><b>' + current.assignee + '</b> 배정 확정. 이 기록이 주간보고에 반영됩니다.</p></div>');
+function upd(which){
+  if(!current) return;
+  if(which === 'draft'){
+    var a = document.getElementById('draft-store');
+    if(a) current.draft = a.value;
+  } else {
+    var b = document.getElementById('draft-vendor');
+    if(b) current.vdraft = b.value;
+  }
+  saveAll();
 }
 
-/* ---------- 화면 3 ---------- */
+function sendTo(target){
+  if(!current) return;
+  var it = current;
+  if(target === 'vendor' && !it.vendor){
+    flash('이 건은 협력업체 요청 대상이 아닙니다.', true);
+    return;
+  }
+  var el = document.getElementById(target === 'store' ? 'draft-store' : 'draft-vendor');
+  var body = el ? el.value.trim() : '';
+  if(!body){
+    flash('보낼 내용이 비어 있습니다. 초안을 확인해 주세요.', true);
+    return;
+  }
+  if(target === 'store') it.draft = el.value; else it.vdraft = el.value;
+  it.sends.push({ to:target, at:Date.now(), body:el.value });
+  saveAll();
+  render2(it.id);
+  flash((target === 'store' ? '점주에게 발송 완료' : '협력업체에 요청 발송 완료') + ' · ' + fmt(Date.now()) +
+    ' — 데모이므로 실제 발송은 이뤄지지 않았습니다.');
+}
+
+var FLASH_MSG = null, FLASH_WARN = false;
+function flash(msg, warn){
+  var d = document.getElementById('flash');
+  if(!d) return;
+  d.innerHTML = '<div class="' + (warn ? 'warnbanner' : 'okbanner') + '">' + esc(msg) + '</div>';
+}
+
+/* ---------- 화면 3 : 기한·조치 보드 ---------- */
 function render3(){
-  var overList = [], soonList = [], i;
+  var overList = [], soonList = [], unsentList = [], actList = [], i;
   for(i=0;i<ITEMS.length;i++){
-    if(isOver(ITEMS[i])) overList.push(ITEMS[i]);
-    else if(hoursLeft(ITEMS[i]) <= 6) soonList.push(ITEMS[i]);
+    var it = ITEMS[i];
+    if(isOver(it)) overList.push(it);
+    else if(hoursLeft(it) <= 6) soonList.push(it);
+    if(!hasSend(it,'store')) unsentList.push(it);
+    if(it.needsSV) actList.push(it);
   }
-  overList.sort(function(a,b){ return dueAt(a) - dueAt(b); });
-  document.getElementById('stat3').innerHTML =
-    '<div class="bad"><b>' + overList.length + '</b><span>기한 초과</span></div>' +
-    '<div><b>' + soonList.length + '</b><span>6시간 내 마감</span></div>' +
-    '<div><b>' + ITEMS.length + '</b><span>전체 문의</span></div>';
+  overList.sort(function(a,b){ return a.dueAt - b.dueAt; });
+  soonList.sort(function(a,b){ return a.dueAt - b.dueAt; });
+  unsentList.sort(function(a,b){ return a.dueAt - b.dueAt; });
 
-  var html = '<h3>기한 초과</h3>';
-  if(!overList.length){ html += '<div class="card meta">기한을 넘긴 건이 없습니다.</div>'; }
-  for(i=0;i<overList.length;i++){
-    var it = overList[i];
-    html += '<div class="card over"><div class="row">' +
-      '<div class="meta">' + it.channel + ' · ' + esc(it.store) + ' · ' + esc(it.owner) + '</div>' +
-      '<span class="pill urg-high">' + Math.abs(Math.round(hoursLeft(it))) + '시간 초과</span></div>' +
-      '<p class="txt">' + esc(it.text) + '</p>' +
-      '<div class="meta" style="margin-top:6px">담당 ' + it.assignee + ' · 기한 ' + fmt(dueAt(it)) + '</div></div>';
+  document.getElementById('stat3').innerHTML =
+    '<div class="bad"><b>' + overList.length + '</b><span>DUE DATE 초과</span></div>' +
+    '<div><b>' + soonList.length + '</b><span>6시간 내 마감</span></div>' +
+    '<div><b>' + unsentList.length + '</b><span>답변 미발송</span></div>' +
+    '<div><b>' + actList.length + '</b><span>SV 조치 필요</span></div>' +
+    '<div><b>' + ITEMS.length + '</b><span>전체 접수</span></div>';
+
+  function card(x, cls, badge){
+    return '<div class="card click ' + cls + '" onclick="go(2,' + x.id + ')"><div class="row">' +
+      '<div class="meta">🔒 ' + esc(x.store) + ' · ' + esc(x.owner) + '</div>' +
+      '<div>' + badge + '<span class="pill type">' + x.type + '</span>' + statusPill(x) + '</div></div>' +
+      '<p class="txt">' + esc(x.text) + '</p>' +
+      '<div class="meta" style="margin-top:6px">DUE DATE ' + fmt(x.dueAt) + ' · 담당 ' + esc(x.assignee) + '</div>' +
+      '<div class="meta" style="margin-top:4px">요구 행동: ' + esc(x.action) + '</div></div>';
   }
+
+  var html = '<h3>DUE DATE 초과 — 즉시 조치</h3>';
+  if(!overList.length) html += '<div class="card meta">기한을 넘긴 건이 없습니다.</div>';
+  for(i=0;i<overList.length;i++){
+    html += card(overList[i], 'over', '<span class="pill due-over">' + dueLabel(overList[i]) + '</span>');
+  }
+
   html += '<h3>6시간 안에 마감</h3>';
-  if(!soonList.length){ html += '<div class="card meta">임박한 건이 없습니다.</div>'; }
+  if(!soonList.length) html += '<div class="card meta">임박한 건이 없습니다.</div>';
   for(i=0;i<soonList.length;i++){
-    var s2 = soonList[i];
-    html += '<div class="card"><div class="row">' +
-      '<div class="meta">' + s2.channel + ' · ' + esc(s2.store) + '</div>' +
-      '<span class="pill urg-mid">' + Math.round(hoursLeft(s2)) + '시간 남음</span></div>' +
-      '<p class="txt">' + esc(s2.text) + '</p></div>';
+    html += card(soonList[i], '', '<span class="pill urg-mid">' + dueLabel(soonList[i]) + '</span>');
+  }
+
+  html += '<h3>답변 미발송 — 점주가 기다리는 건</h3>';
+  if(!unsentList.length) html += '<div class="card meta">미발송 건이 없습니다.</div>';
+  for(i=0;i<unsentList.length;i++){
+    var u = unsentList[i];
+    html += card(u, '', '<span class="pill wait">미발송</span>');
   }
   document.getElementById('list3').innerHTML = html;
 }
 
-/* ---------- 화면 4 ---------- */
+/* ---------- 화면 4 : 주간보고 ---------- */
 function render4(){
-  var byType = {}, over = 0, i;
+  var byType = {}, uCount = { '긴급':0, '보통':0, '낮음':0 }, over = [], unsent = [], vendorReq = 0, act = 0, i;
   for(i=0;i<ITEMS.length;i++){
-    byType[ITEMS[i].type] = (byType[ITEMS[i].type] || 0) + 1;
-    if(isOver(ITEMS[i])) over++;
+    var it = ITEMS[i];
+    byType[it.type] = (byType[it.type] || 0) + 1;
+    uCount[it.urgency] = (uCount[it.urgency] || 0) + 1;
+    if(isOver(it)) over.push(it);
+    if(!hasSend(it,'store')) unsent.push(it);
+    if(hasSend(it,'vendor')) vendorReq++;
+    if(it.needsSV) act++;
   }
   var types = [];
   for(var t in byType){ types.push([t, byType[t]]); }
   types.sort(function(a,b){ return b[1] - a[1]; });
-
   var total = ITEMS.length;
-  var made = '이번 주 점주 문의 ' + total + '건이 접수되었습니다. ';
-  made += types.slice(0,3).map(function(p){
-    return p[0] + ' ' + p[1] + '건(' + Math.round(p[1] / total * 100) + '%)';
-  }).join(', ') + ' 순이었습니다.\n\n';
-  made += '기한을 넘긴 건은 ' + over + '건입니다. ';
-  made += over > 0 ? '해당 매장에는 재방문 일정을 잡아 확인할 것을 권합니다.\n\n' : '이번 주는 기한 내 처리되었습니다.\n\n';
+  var pct = function(n){ return total ? Math.round(n / total * 100) : 0; };
 
-  var top = types.slice(0,3), lines = [];
-  for(i=0;i<top.length;i++){ lines.push((i+1) + '. ' + top[i][0] + ' 관련 ' + top[i][1] + '건 — 담당자 확인 후 조치 완료 여부 회신 필요'); }
-  made += '주요 이슈\n' + lines.join('\n') + '\n\n';
-  made += '다음 주 계획\n1. 기한 초과 ' + over + '건 재확인\n2. 반복 유형(' + (top[0] ? top[0][0] : '기타') + ') 대응 기준 정리\n3. 미배정 건 담당 배정 완료';
+  var typeLine = types.map(function(p){
+    return p[0] + ' ' + p[1] + '건(' + pct(p[1]) + '%)';
+  }).join(', ');
+
+  var urgentItems = ITEMS.filter(function(x){ return x.urgency === '긴급'; })
+    .sort(function(a,b){ return a.dueAt - b.dueAt; }).slice(0,3);
+
+  var txt = '[SV데스크 주간 운영 보고 — 초안]\n\n';
+  txt += '■ 1. 접수 현황\n';
+  txt += '이번 주 1:1 비공개 카카오채널로 접수된 점주 요청은 총 ' + total + '건입니다.\n';
+  txt += '유형별로는 ' + typeLine + ' 순입니다.\n';
+  txt += '긴급도는 긴급 ' + uCount['긴급'] + '건, 보통 ' + uCount['보통'] + '건, 낮음 ' + uCount['낮음'] + '건이며, 이 중 ' + act + '건은 SV의 현장·조치가 필요한 건입니다.\n\n';
+
+  txt += '■ 2. 답변·조치 현황\n';
+  txt += '점주 답변 발송 ' + (total - unsent.length) + '건(' + pct(total - unsent.length) + '%), 미발송 ' + unsent.length + '건입니다. ';
+  txt += '협력업체(A/S·설비·물류) 요청 발송은 ' + vendorReq + '건입니다.\n';
+  if(over.length){
+    txt += 'DUE DATE를 넘긴 건은 ' + over.length + '건입니다.\n';
+    over.forEach(function(x){ txt += ' - ' + x.store + ' · ' + x.type + ' (' + dueLabel(x) + ', 담당 ' + x.assignee + ')\n'; });
+  } else {
+    txt += 'DUE DATE를 넘긴 건은 없습니다.\n';
+  }
+  txt += '\n';
+
+  txt += '■ 3. 주요 이슈\n';
+  if(urgentItems.length){
+    urgentItems.forEach(function(x, idx){
+      txt += (idx+1) + '. [' + x.urgency + '] ' + x.store + ' — ' + x.text.replace(/\n/g,' ') + '\n';
+      txt += '   조치: ' + x.action + ' / 예상 결과: ' + x.result + '\n';
+    });
+  } else {
+    txt += '이번 주 긴급 건은 없습니다.\n';
+  }
+  txt += '\n';
+
+  txt += '■ 4. 다음 주 계획\n';
+  txt += '1. DUE DATE 초과 ' + over.length + '건 즉시 종결 및 재발 방지 확인\n';
+  txt += '2. 반복 유형(' + (types[0] ? types[0][0] : '기타') + ') 대응 기준과 답변 초안 정비\n';
+  txt += '3. 답변 미발송 ' + unsent.length + '건 발송 완료\n';
+  txt += '4. 협력업체 요청 ' + vendorReq + '건 처리 결과 회신 확인';
 
   document.getElementById('stat4').innerHTML =
-    '<div><b>' + total + '</b><span>총 문의</span></div>' +
-    '<div class="bad"><b>' + over + '</b><span>기한 초과</span></div>' +
-    '<div><b>' + types.length + '</b><span>유형 수</span></div>';
-  document.getElementById('report').textContent = '[주간 운영 보고 — 초안]\n\n' + made;
+    '<div><b>' + total + '</b><span>총 접수</span></div>' +
+    '<div class="bad"><b>' + over.length + '</b><span>DUE DATE 초과</span></div>' +
+    '<div><b>' + unsent.length + '</b><span>답변 미발송</span></div>' +
+    '<div><b>' + vendorReq + '</b><span>업체 요청 발송</span></div>';
+  document.getElementById('report').textContent = txt;
 }
 
 /* ---------- 공통 ---------- */
@@ -380,42 +909,49 @@ function go(page, id){
   ['t1','t2','t3','t4'].forEach(function(t){ document.getElementById(t).classList.remove('on'); });
   document.getElementById('p' + page).classList.remove('hidden');
   document.getElementById('t' + page).classList.add('on');
+  if(page === 1) render1();
   if(page === 2) render2(id);
   if(page === 3) render3();
   if(page === 4) render4();
+  var f = document.getElementById('flash'); if(f) f.innerHTML = '';
   window.scrollTo(0,0);
 }
 
-function addInquiry(){
-  var el = document.getElementById('paste');
+/* 새 카카오채널 접수 도착 (데모 시뮬레이션 — SV 입력이 아님) */
+var nextId = 100;
+function simulateIncoming(){
+  var sel = document.getElementById('simStore');
+  var parts = (sel.value || 'A브랜드 화정점|한점주').split('|');
+  var store = parts[0], owner = parts[1];
+  var el = document.getElementById('simText');
   var text = (el.value || '').trim();
-  if(!text){
-    el.placeholder = '문의 내용을 먼저 붙여넣어 주세요.';
-    return;
-  }
+  if(!text){ el.placeholder = '점주가 보낸 문장을 먼저 넣어 주세요.'; return; }
   var c = classify(text);
+  var tpl = c.tpl;
+  var id = ++nextId;
   var it = {
-    id: window.__nextId++, channel:'붙여넣기', store:'A브랜드 신규점', owner:'신규 점주',
-    at: Date.now(), text: text, type: c.type, urgency: c.urgency, due: c.due,
-    assignee: c.owner, byHuman: false
+    id: id, store: store, owner: owner, at: Date.now(), dueIn: c.dueIn,
+    dueAt: Date.now() + c.dueIn * H,
+    text: text, type: c.type, urgency: c.urgency, assignee: c.owner,
+    needsSV: c.urgency === '긴급' ? true : tpl.needsSV,
+    action: tpl.action, result: tpl.result,
+    manual: tpl.manual, vendor: tpl.vendor,
+    draft: tpl.draft(store, owner),
+    vdraft: tpl.vendor ? tpl.vdraft(store, owner) : '',
+    sends: [], added: true
   };
   ITEMS.push(it);
-  try{
-    var added = JSON.parse(localStorage.getItem('svdesk_added') || '[]');
-    added.push(it);
-    localStorage.setItem('svdesk_added', JSON.stringify(added));
-    localStorage.setItem('svdesk_lastid', String(it.id));
-  }catch(e){}
+  saveAll();
   el.value = '';
-  render1();
   go(2, it.id);
+  flash('카카오채널로 새 접수가 도착했습니다 · ' + store + ' · ' + c.type + ' · 긴급도 ' + c.urgency + ' · 답변 초안 생성 완료', false);
 }
 
-/* ---------- 데모 초기화 (발표 전 저장된 붙여넣기 데이터 삭제) ---------- */
+/* ---------- 데모 초기화 ---------- */
 function resetDemo(){
   try{
-    localStorage.removeItem('svdesk_added');
-    localStorage.removeItem('svdesk_lastid');
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(ADD_KEY);
   }catch(e){}
   location.reload();
 }
@@ -436,7 +972,15 @@ function fallbackCopy(text, done){
   document.body.removeChild(ta);
 }
 
-render1();
+/* ---------- 시작 ---------- */
+(function(){
+  var mx = 0;
+  ITEMS.forEach(function(it){ if(it.id > mx) mx = it.id; });
+  nextId = Math.max(100, mx);
+  loadState();
+  ITEMS.forEach(function(it){ if(it.id > nextId) nextId = it.id; });
+  render1();
+})();
 </script>
 </body>
 </html>
