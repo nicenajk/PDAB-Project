@@ -76,6 +76,14 @@
   pre.report{white-space:pre-wrap;font:inherit;background:#fff;border:1px solid var(--line);
     border-radius:12px;padding:18px;margin:0;font-size:15.5px}
   .note{font-size:14px;color:var(--sub);margin-top:10px}
+  .simcard{border:2px solid #fae100}
+  .kchat{background:#b2c7d9;border-radius:12px;padding:14px;margin-top:10px}
+  .kfrom{font-size:13px;color:#33475b;margin-bottom:6px;font-weight:600}
+  .kbubble{display:inline-block;max-width:90%;background:#fff;border-radius:4px 14px 14px 14px;padding:10px 13px;
+    font-size:15px;line-height:1.5;color:#1d1d1f;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+  .roadmap{border:1px dashed #b9b9c0;background:#fbfbfd}
+  .roadmap .soon{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;
+    background:#efe9fb;color:#5b3fa3;margin-left:6px;vertical-align:middle}
   .hidden{display:none}
   .copybox{margin-top:12px}
   .assignee{font-size:14px;color:var(--blue);font-weight:600}
@@ -146,24 +154,17 @@
     </div>
     <div id="list1"></div>
 
-    <div class="card" style="margin-top:18px">
-      <h3 style="margin-top:0">데모용 · 새 카카오채널 접수 도착 시뮬레이션</h3>
-      <p class="note" style="margin-top:0">발표에서 “점주가 보낸 메시지가 도착하면 이렇게 뜬다”를 보여 주는 버튼입니다.
-        SV가 입력하는 칸이 아니라, 점주 채널에서 온 메시지를 흉내 내는 것입니다.</p>
-      <div class="row" style="margin-top:8px">
-        <select id="simStore">
-          <option value="A브랜드 화정점|한점주">A브랜드 화정점 · 한점주</option>
-          <option value="A브랜드 대화점|김점주">A브랜드 대화점 · 김점주</option>
-          <option value="A브랜드 삼송점|이점주">A브랜드 삼송점 · 이점주</option>
-          <option value="A브랜드 일산점|박점주">A브랜드 일산점 · 박점주</option>
-          <option value="A브랜드 행신점|정점주">A브랜드 행신점 · 정점주</option>
-          <option value="A브랜드 원흥점|최점주">A브랜드 원흥점 · 최점주</option>
-        </select>
+    <div class="card simcard" style="margin-top:18px">
+      <h3 style="margin-top:0">점주 카카오채널 → 자동 접수 (데모)</h3>
+      <p class="note" style="margin-top:0">점주가 각 점포의 <b>1:1 비공개 카카오채널</b>로 보낸 메시지입니다.
+        SV는 아무것도 입력하지 않습니다. 버튼을 누르면 메시지가 도착해 <b>자동 분류 → 근거 첨부 → 답변 초안</b>까지 한 번에 만들어집니다.</p>
+      <div class="kchat">
+        <div class="kfrom" id="simFrom"></div>
+        <div class="kbubble" id="simBubble"></div>
       </div>
-      <textarea id="simText" style="margin-top:10px" placeholder="점주가 카카오채널로 보낸 문장을 그대로 넣어 보세요. 예: 오늘 저녁 손님이 많은데 홀 에어컨이 안 나옵니다. 기사님 언제 오실 수 있나요?">오늘 저녁 손님이 많은데 홀 에어컨이 안 나옵니다. 기사님 언제 오실 수 있나요?</textarea>
       <div class="row" style="margin-top:10px">
-        <span class="meta">점주 채널 → 자동 접수 · 자동 분류 · 답변 초안 생성</span>
-        <button class="act" onclick="simulateIncoming()">카카오채널 접수 도착(데모)</button>
+        <span class="meta" id="simCount"></span>
+        <button class="act kakao" onclick="simulateIncoming()">카카오톡 메시지 도착 (데모)</button>
       </div>
     </div>
   </section>
@@ -193,6 +194,12 @@
       <span class="meta" id="copied"></span>
     </div>
     <p class="note">초안은 담당자가 확인하고 고쳐서 씁니다. 자동 발송은 하지 않습니다.</p>
+    <div class="card roadmap" style="margin-top:18px">
+      <h3 style="margin-top:0">다음 단계 · BC 헬퍼 <span class="soon">Coming soon</span></h3>
+      <p style="margin:0">2단계 유료 애드온(로드맵). 점포별 영업실적(P/L·세일즈 믹스·마케팅 전후 매출)을 분석해
+        영업·마케팅·재무 개선 액션플랜 초안을 만들고, 본부장 승인 후 점포 개선 활동으로 연결합니다.</p>
+      <p class="note">이번 데모에는 포함되지 않은 기능입니다. 지금 화면은 1단계 SV데스크만 보여 줍니다.</p>
+    </div>
   </section>
 </main>
 
@@ -917,15 +924,28 @@ function go(page, id){
   window.scrollTo(0,0);
 }
 
-/* 새 카카오채널 접수 도착 (데모 시뮬레이션 — SV 입력이 아님) */
+/* 새 카카오채널 접수 도착 (데모 시뮬레이션 — SV 입력이 아님)
+   점주 채널에서 올 메시지를 미리 정해 두고, 버튼을 누를 때마다 한 건씩 도착시킨다. */
+var SIM_QUEUE = [
+  { store:'A브랜드 화정점', owner:'한점주', text:'오늘 저녁 손님이 많은데 홀 에어컨이 안 나옵니다. 기사님 언제 오실 수 있나요?' },
+  { store:'A브랜드 원흥점', owner:'최점주', text:'주방 바닥 배수구 쪽에서 바퀴벌레가 몇 마리 보였어요. 방역 좀 빨리 부탁드립니다.' },
+  { store:'A브랜드 삼송점', owner:'이점주', text:'어제 들어온 식자재 중에 닭가슴살 2박스가 발주서보다 적게 입고됐습니다. 확인 부탁드려요.' }
+];
+var SIM_KEY = 'svdesk_v2_simidx';
+function simIdx(){ try{ return parseInt(localStorage.getItem(SIM_KEY) || '0', 10) || 0; }catch(e){ return 0; } }
+function renderSim(){
+  var i = simIdx() % SIM_QUEUE.length, m = SIM_QUEUE[i];
+  var f = document.getElementById('simFrom'), b = document.getElementById('simBubble'), c = document.getElementById('simCount');
+  if(!f) return;
+  f.textContent = m.store + ' · ' + m.owner + ' (1:1 비공개 채널)';
+  b.textContent = m.text;
+  c.textContent = '도착 대기 메시지 ' + (i + 1) + ' / ' + SIM_QUEUE.length;
+}
 var nextId = 100;
 function simulateIncoming(){
-  var sel = document.getElementById('simStore');
-  var parts = (sel.value || 'A브랜드 화정점|한점주').split('|');
-  var store = parts[0], owner = parts[1];
-  var el = document.getElementById('simText');
-  var text = (el.value || '').trim();
-  if(!text){ el.placeholder = '점주가 보낸 문장을 먼저 넣어 주세요.'; return; }
+  var k = simIdx(), m = SIM_QUEUE[k % SIM_QUEUE.length];
+  var store = m.store, owner = m.owner, text = m.text;
+  try{ localStorage.setItem(SIM_KEY, String(k + 1)); }catch(e){}
   var c = classify(text);
   var tpl = c.tpl;
   var id = ++nextId;
@@ -942,7 +962,7 @@ function simulateIncoming(){
   };
   ITEMS.push(it);
   saveAll();
-  el.value = '';
+  renderSim();
   go(2, it.id);
   flash('카카오채널로 새 접수가 도착했습니다 · ' + store + ' · ' + c.type + ' · 긴급도 ' + c.urgency + ' · 답변 초안 생성 완료', false);
 }
@@ -952,6 +972,7 @@ function resetDemo(){
   try{
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(ADD_KEY);
+    localStorage.removeItem(SIM_KEY);
   }catch(e){}
   location.reload();
 }
@@ -980,6 +1001,7 @@ function fallbackCopy(text, done){
   loadState();
   ITEMS.forEach(function(it){ if(it.id > nextId) nextId = it.id; });
   render1();
+  renderSim();
 })();
 </script>
 </body>
